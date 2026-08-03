@@ -1,0 +1,2 @@
+$ deploy --token=REDACTED
+ERROR: request failed using REDACTED_TOKEN
