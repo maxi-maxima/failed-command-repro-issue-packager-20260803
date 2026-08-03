@@ -11,9 +11,12 @@ AI Agent 与开发者都需要安全、紧凑、可复现的失败报告。
 
 ```bash
 python *.py --help
-python failed-command-repro-issue-packager-20260803.py examples/failure.txt --command "deploy --token=abc123"
+python failed-command-repro-issue-packager-20260803.py examples/failure.txt --command "deploy --token=abc123" --exit-code 42
 python self_check.py
 ```
+
+## 退出码捕获
+已知失败进程退出状态时可添加 `--exit-code N`。生成的 Issue 正文会在环境信息中包含该值，JSON 输出也会暴露 `exit_code` 字段，便于自动化处理。
 
 ## 示例
 查看 `examples/` 中的输入文件和期望输出。
