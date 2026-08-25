@@ -1,4 +1,5 @@
 import argparse, json, re, platform, datetime
+from urllib.parse import urlencode
 
 PAT = [
     re.compile(r'gho_[A-Za-z0-9_]+'),
@@ -38,12 +39,28 @@ def build_issue_body(command, transcript, exit_code=None, packaged_date=None):
     )
 
 
+def issue_title(command):
+    clean = ' '.join(command.split()) or 'unknown command'
+    if len(clean) > 72:
+        clean = clean[:69].rstrip() + '...'
+    return f'Failed command repro: {clean}'
+
+
+def github_issue_url(repo, title, body):
+    repo = repo.strip().removeprefix('https://github.com/').strip('/')
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo):
+        raise argparse.ArgumentTypeError('github repo must be OWNER/REPO or https://github.com/OWNER/REPO')
+    return f"https://github.com/{repo}/issues/new?{urlencode({'title': title, 'body': body})}"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Package a failed command transcript into a redacted GitHub issue body.')
     ap.add_argument('transcript')
     ap.add_argument('--command', default='unknown')
     ap.add_argument('--exit-code', type=int, help='Exit code returned by the failed command')
     ap.add_argument('--redact', action='append', default=[], metavar='REGEX', help='Additional regex to redact from the transcript')
+    ap.add_argument('--github-repo', help='Emit a prefilled GitHub new-issue URL for OWNER/REPO without creating it')
+    ap.add_argument('--title', help='Title to use with --github-repo; defaults to the redacted command')
     ap.add_argument('--json', action='store_true')
     ns = ap.parse_args(argv)
 
@@ -53,9 +70,21 @@ def main(argv=None):
     except argparse.ArgumentTypeError as exc:
         ap.error(str(exc))
     text = red(original, extra_patterns)
-    body = build_issue_body(ns.command, text, ns.exit_code)
-    out = {'issue_body': body, 'redacted': text != original, 'exit_code': ns.exit_code, 'custom_redaction_rules': len(extra_patterns)}
-    print(json.dumps(out, indent=2) if ns.json else body)
+    command = red(ns.command, extra_patterns)
+    body = build_issue_body(command, text, ns.exit_code)
+    title = ns.title or issue_title(command)
+    out = {'issue_body': body, 'redacted': text != original or command != ns.command, 'exit_code': ns.exit_code, 'custom_redaction_rules': len(extra_patterns)}
+    if ns.github_repo:
+        try:
+            out['github_issue_url'] = github_issue_url(ns.github_repo, title, body)
+        except argparse.ArgumentTypeError as exc:
+            ap.error(str(exc))
+    if ns.json:
+        print(json.dumps(out, indent=2))
+    else:
+        print(body)
+        if ns.github_repo:
+            print(f"\nGitHub issue draft: {out['github_issue_url']}")
     return 0
 
 
