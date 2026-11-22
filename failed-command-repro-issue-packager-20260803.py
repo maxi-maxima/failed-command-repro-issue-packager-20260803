@@ -72,8 +72,9 @@ def main(argv=None):
     text = red(original, extra_patterns)
     command = red(ns.command, extra_patterns)
     body = build_issue_body(command, text, ns.exit_code)
-    title = ns.title or issue_title(command)
-    out = {'issue_body': body, 'redacted': text != original or command != ns.command, 'exit_code': ns.exit_code, 'custom_redaction_rules': len(extra_patterns)}
+    title = red(ns.title, extra_patterns) if ns.title else issue_title(command)
+    title_redacted = bool(ns.title) and title != ns.title
+    out = {'issue_body': body, 'redacted': text != original or command != ns.command or title_redacted, 'exit_code': ns.exit_code, 'custom_redaction_rules': len(extra_patterns)}
     if ns.github_repo:
         try:
             out['github_issue_url'] = github_issue_url(ns.github_repo, title, body)

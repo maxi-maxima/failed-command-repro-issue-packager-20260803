@@ -23,11 +23,11 @@ Add `--exit-code N` when the failed process exit status is known. The packaged i
 ## Custom redaction rules
 Use repeatable `--redact REGEX` flags for project-specific sensitive values that are not covered by the built-in token/API-key patterns. Each custom match is replaced with `CUSTOM_REDACTED`, and JSON output includes `custom_redaction_rules` so automation can confirm the expected rules were applied.
 
-Commands are redacted with the same built-in and custom patterns before they are embedded in the issue body, so `--command "deploy --token=abc123"` does not leak the token value.
+Commands and explicit `--title` values are redacted with the same built-in and custom patterns before they are embedded in the issue body or draft URL, so `--command "deploy --token=abc123"` and a matching custom title do not leak the token value.
 
 ## GitHub issue draft URL
 
-Use `--github-repo OWNER/REPO` to emit a prefilled GitHub new-issue URL without creating the issue. Add `--title` to override the generated title. JSON output includes `github_issue_url`; text output prints the issue body followed by the draft URL.
+Use `--github-repo OWNER/REPO` to emit a prefilled GitHub new-issue URL without creating the issue. Add `--title` to override the generated title; built-in and custom redaction rules are applied before it enters the URL. JSON output includes `github_issue_url`; text output prints the issue body followed by the draft URL.
 
 ## Example
 See `examples/` for input files and expected output.

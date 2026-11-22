@@ -21,11 +21,11 @@ python self_check.py
 
 ## 自定义脱敏规则
 
-可重复使用 `--redact REGEX` 添加项目专属脱敏规则。命令行本身也会按内置和自定义规则脱敏后再写入 Issue 正文，避免 `--command "deploy --token=abc123"` 泄露 token 值。
+可重复使用 `--redact REGEX` 添加项目专属脱敏规则。命令行和显式 `--title` 都会按内置和自定义规则脱敏后再写入 Issue 正文或草稿 URL，避免敏感值泄露。
 
 ## GitHub Issue 草稿 URL
 
-使用 `--github-repo OWNER/REPO` 可输出预填好的 GitHub 新建 Issue URL，但不会直接创建 Issue。需要自定义标题时加 `--title`。JSON 输出会包含 `github_issue_url`，文本输出会在正文后附上草稿链接。
+使用 `--github-repo OWNER/REPO` 可输出预填好的 GitHub 新建 Issue URL，但不会直接创建 Issue。需要自定义标题时加 `--title`；标题进入 URL 前也会应用内置和自定义脱敏规则。JSON 输出会包含 `github_issue_url`，文本输出会在正文后附上草稿链接。
 
 ## 示例
 查看 `examples/` 中的输入文件和期望输出。
